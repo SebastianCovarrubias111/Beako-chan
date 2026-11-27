@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Antonia 💗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rosa: #ff4d88;
+    --rosa-claro: #ffb3cf;
+    --rosa-fondo1: #2a0a1e;
+    --rosa-fondo2: #5c1239;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Quicksand', system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 40%, var(--rosa-fondo2), var(--rosa-fondo1) 75%);
+    color: #fff;
+  }
+
+  /* Corazones flotando de fondo */
+  #fondo, #fuegos {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  #fuegos { z-index: 5; }
+
+  /* ---------- Pantalla de inicio ---------- */
+  #inicio {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px; padding: 24px; text-align: center;
+    transition: opacity .8s ease, visibility .8s;
+  }
+  #inicio.oculto { opacity: 0; visibility: hidden; }
+  #inicio .mini-corazon {
+    width: clamp(90px, 28vw, 140px);
+    filter: drop-shadow(0 0 18px rgba(255,77,136,.8));
+    animation: latido 1.2s ease-in-out infinite;
+  }
+  #inicio h1 {
+    font-family: 'Pacifico', cursive;
+    font-weight: 400;
+    font-size: clamp(2rem, 9vw, 3.2rem);
+    color: var(--rosa-claro);
+    text-shadow: 0 0 20px rgba(255,77,136,.6);
+  }
+  #btn-continuar {
+    font-family: inherit; font-weight: 700;
+    font-size: clamp(1rem, 4.5vw, 1.3rem);
+    color: #fff; background: linear-gradient(135deg, #ff6fa3, #ff2e72);
+    border: none; border-radius: 999px;
+    padding: 16px 34px; cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255,46,114,.55);
+    transition: transform .2s ease;
+    animation: pulso 2s ease-in-out infinite;
+  }
+  #btn-continuar:active { transform: scale(.94); }
+
+  /* ---------- Escena ---------- */
+  #escena {
+    position: fixed; inset: 0; z-index: 6;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+  }
+  #escena.activa { opacity: 1; visibility: visible; }
+
+  #mensaje {
+    position: absolute; top: calc(env(safe-area-inset-top, 0px) + 5vh);
+    left: 0; right: 0; text-align: center; z-index: 7;
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(3rem, 17vw, 7rem);
+    line-height: 1.05;
+    color: #fff;
+    text-shadow: 0 0 12px var(--rosa), 0 0 30px var(--rosa), 0 0 60px #ff0f5b;
+    opacity: 0; transform: scale(.4);
+  }
+  #mensaje small {
+    display: block; margin-top: 6px;
+    font-family: 'Quicksand', sans-serif; font-weight: 700;
+    font-size: clamp(1rem, 5vw, 1.7rem);
+    letter-spacing: .15em; color: var(--rosa-claro);
+    text-shadow: 0 0 14px rgba(255,77,136,.9);
+  }
+  #escena.activa #mensaje {
+    animation: aparecerMensaje 1.6s cubic-bezier(.2,1.4,.4,1) 3.4s forwards,
+               brillo 2.5s ease-in-out 5s infinite alternate;
+  }
+
+  /* Gatitos corriendo por detrás de la foto */
+  #gatos {
+    position: absolute; inset: 0; z-index: 1;
+    overflow: hidden; pointer-events: none;
+  }
+  .gato {
+    position: absolute; left: 0;
+    line-height: 1;
+    transform: translateX(110vw);
+  }
+  .gato span {
+    display: inline-block;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.4));
+  }
+  #escena.activa .gato {
+    animation: correrGato var(--dur) linear var(--del) infinite;
+  }
+  #escena.activa .gato span {
+    animation: rebroteGato .3s ease-in-out var(--del) infinite alternate;
+  }
+  @keyframes correrGato {
+    from { transform: translateX(110vw); }
+    to   { transform: translateX(-30vw); }
+  }
+  @keyframes rebroteGato {
+    from { transform: translateY(0) rotate(-6deg); }
+    to   { transform: translateY(-12px) rotate(6deg); }
+  }
+
+  #zona {
+    z-index: 2;
+    position: relative;
+    width: min(82vw, 52vh, 420px);
+    aspect-ratio: 1 / .92;
+    margin-top: 6vh;
+  }
+
+  /* Foto */
+  #foto-caja {
+    position: absolute; inset: 8% 8% 6% 8%;
+    display: flex; align-items: center; justify-content: center;
+    transform: scale(0); opacity: 0;
+  }
+  #escena.activa #foto-caja {
+    animation: salirFoto 2.2s cubic-bezier(.2,.9,.3,1.1) 1.9s forwards;
+  }
+  #foto {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    border-radius: 22px;
+    border: 5px solid #fff;
+    box-shadow: 0 0 35px rgba(255,77,136,.9), 0 12px 40px rgba(0,0,0,.5);
+    transform: scale(1);
+  }
+  #escena.activa #foto {
+    animation: zoomLento 14s ease-in-out 4s infinite alternate;
+  }
+  #fotoMarco { width: 100%; height: 100%; overflow: hidden; border-radius: 22px; }
+
+  /* Corazón partido */
+  .mitad {
+    position: absolute; inset: 0;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 0 16px rgba(255,77,136,.9));
+    z-index: 3;
+  }
+  .mitad svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .mitad.izq { clip-path: inset(-20% 50% -20% -20%); }
+  .mitad.der { clip-path: inset(-20% -20% -20% 50%); }
+
+  #corazon { position: absolute; inset: 0; animation: none; }
+  #escena.activa #corazon { animation: latidoGrande 1.4s ease-in-out 0s 1; }
+  #escena.activa .mitad.izq { animation: abrirIzq 1.6s cubic-bezier(.5,0,.2,1) 1.5s forwards; }
+  #escena.activa .mitad.der { animation: abrirDer 1.6s cubic-bezier(.5,0,.2,1) 1.5s forwards; }
+
+  /* Resplandor al abrir */
+  #destello {
+    position: absolute; left: 50%; top: 48%;
+    width: 20%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, #fff, rgba(255,120,170,.8) 40%, transparent 70%);
+    transform: translate(-50%,-50%) scale(0); opacity: 0; z-index: 2;
+  }
+  #escena.activa #destello { animation: destello 2s ease-out 1.5s forwards; }
+
+  #repetir {
+    position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 3vh);
+    z-index: 8; font-family: inherit; font-weight: 700;
+    font-size: 1rem; color: #fff;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 999px; padding: 10px 22px;
+    opacity: 0; pointer-events: none; cursor: pointer;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transition: opacity 1s;
+  }
+  #repetir.visible { opacity: 1; pointer-events: auto; }
+
+  /* ---------- Animaciones ---------- */
+  @keyframes latido { 0%,100% { transform: scale(1);} 50% { transform: scale(1.15);} }
+  @keyframes pulso { 0%,100% { box-shadow: 0 8px 25px rgba(255,46,114,.55);} 50% { box-shadow: 0 8px 40px rgba(255,46,114,.95);} }
+  @keyframes latidoGrande {
+    0%,100% { transform: scale(1);} 25% { transform: scale(1.12);} 50% { transform: scale(1);} 75% { transform: scale(1.1);}
+  }
+  @keyframes abrirIzq {
+    0%   { transform: rotate(0) translateX(0); opacity: 1; }
+    60%  { opacity: 1; }
+    100% { transform: rotate(-70deg) translateX(-35%); opacity: 0; }
+  }
+  @keyframes abrirDer {
+    0%   { transform: rotate(0) translateX(0); opacity: 1; }
+    60%  { opacity: 1; }
+    100% { transform: rotate(70deg) translateX(35%); opacity: 0; }
+  }
+  @keyframes destello {
+    0% { transform: translate(-50%,-50%) scale(0); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(9); opacity: 0; }
+  }
+  @keyframes salirFoto {
+    0%   { transform: scale(0) rotate(-8deg); opacity: 0; }
+    30%  { opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  @keyframes zoomLento { from { transform: scale(1); } to { transform: scale(1.22); } }
+  @keyframes aparecerMensaje { to { opacity: 1; transform: scale(1); } }
+  @keyframes brillo {
+    from { text-shadow: 0 0 10px var(--rosa), 0 0 25px var(--rosa), 0 0 45px #ff0f5b; }
+    to   { text-shadow: 0 0 18px var(--rosa), 0 0 45px var(--rosa), 0 0 90px #ff0f5b; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #foto { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fondo"></canvas>
+<canvas id="fuegos"></canvas>
+
+<!-- Plantilla del corazón -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gradCorazon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7aa8"/>
+      <stop offset="1" stop-color="#e0124f"/>
+    </linearGradient>
+    <path id="formaCorazon" d="M50 88 C20 62 2 44 2 26 C2 12 13 2 27 2 C37 2 46 8 50 17 C54 8 63 2 73 2 C87 2 98 12 98 26 C98 44 80 62 50 88 Z"/>
+  </defs>
+</svg>
+
+<!-- Pantalla de inicio -->
+<div id="inicio">
+  <svg class="mini-corazon" viewBox="0 0 100 90"><use href="#formaCorazon" fill="url(#gradCorazon)"/></svg>
+  <h1>Antonia, tengo algo para ti…</h1>
+  <button id="btn-continuar">Continuar para tu regalo :3</button>
+</div>
+
+<!-- Escena de la animación -->
+<div id="escena">
+  <div id="mensaje">TE QUIERO<small>♥ ANTONIA ♥</small></div>
+
+  <div id="gatos"></div>
+
+  <div id="zona">
+    <div id="foto-caja">
+      <div id="fotoMarco"><img id="foto" src="imagen1.jpg" alt="Para Antonia"></div>
+    </div>
+    <div id="destello"></div>
+    <div id="corazon">
+      <div class="mitad izq"><svg viewBox="0 0 100 90"><use href="#formaCorazon" fill="url(#gradCorazon)"/></svg></div>
+      <div class="mitad der"><svg viewBox="0 0 100 90"><use href="#formaCorazon" fill="url(#gradCorazon)"/></svg></div>
+    </div>
+  </div>
+
+  <button id="repetir">Ver otra vez ♥</button>
+</div>
+
+<script>
+(function () {
+  const inicio = document.getElementById('inicio');
+  const escena = document.getElementById('escena');
+  const btn = document.getElementById('btn-continuar');
+  const repetir = document.getElementById('repetir');
+  const cFuegos = document.getElementById('fuegos');
+  const cFondo = document.getElementById('fondo');
+  const fx = cFuegos.getContext('2d');
+  const bx = cFondo.getContext('2d');
+  let W, H, dpr;
+
+  function ajustar() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    [cFuegos, cFondo].forEach(c => { c.width = W * dpr; c.height = H * dpr; });
+    fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+
+  /* ---------- Corazones de fondo ---------- */
+  const flotantes = [];
+  function nuevoFlotante(inicial) {
+    return {
+      x: Math.random() * W,
+      y: inicial ? Math.random() * H : H + 20,
+      s: 8 + Math.random() * 18,
+      v: 0.3 + Math.random() * 0.8,
+      o: 0.15 + Math.random() * 0.35,
+      f: Math.random() * Math.PI * 2
+    };
+  }
+  for (let i = 0; i < 22; i++) flotantes.push(nuevoFlotante(true));
+
+  function dibujarCorazon(ctx, x, y, size) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + size * 0.35);
+    ctx.bezierCurveTo(x - size, y - size * 0.4, x - size * 0.5, y - size, x, y - size * 0.4);
+    ctx.bezierCurveTo(x + size * 0.5, y - size, x + size, y - size * 0.4, x, y + size * 0.35);
+    ctx.fill();
+  }
+
+  /* ---------- Fuegos artificiales con forma de corazón ---------- */
+  let particulas = [];
+  let fuegosActivos = false;
+  let proximoFuego = 0;
+
+  function explosionCorazon(cx, cy, escala, color) {
+    const n = 70;
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      particulas.push({
+        x: cx, y: cy,
+        vx: hx * escala * 0.11,
+        vy: hy * escala * 0.11,
+        vida: 1,
+        decay: 0.006 + Math.random() * 0.004,
+        color, r: 2 + Math.random() * 1.4
+      });
+    }
+    // chispas internas
+    for (let i = 0; i < 25; i++) {
+      const a = Math.random() * Math.PI * 2, v = Math.random() * escala * 0.35;
+      particulas.push({
+        x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        vida: 1, decay: 0.012 + Math.random() * 0.01, color: '#fff', r: 1.2
+      });
+    }
+  }
+
+  const colores = ['#ff4d88', '#ff9ec4', '#ffd1e3', '#ff2e72', '#ffe066', '#c77dff'];
+
+  function lanzarFuego() {
+    const escala = Math.min(W, H) / 60 + Math.random() * 1.5;
+    const cx = W * (0.15 + Math.random() * 0.7);
+    const cy = H * (0.18 + Math.random() * 0.55);
+    explosionCorazon(cx, cy, escala, colores[Math.floor(Math.random() * colores.length)]);
+  }
+
+  /* ---------- Bucle de dibujo ---------- */
+  let tiempo = 0;
+  function bucle(ts) {
+    tiempo = ts;
+    // fondo
+    bx.clearRect(0, 0, W, H);
+    flotantes.forEach((f, i) => {
+      f.y -= f.v;
+      f.f += 0.02;
+      bx.fillStyle = 'rgba(255,100,150,' + f.o + ')';
+      dibujarCorazon(bx, f.x + Math.sin(f.f) * 12, f.y, f.s);
+      if (f.y < -30) flotantes[i] = nuevoFlotante(false);
+    });
+
+    // fuegos
+    fx.clearRect(0, 0, W, H);
+    if (fuegosActivos && ts > proximoFuego) {
+      lanzarFuego();
+      if (Math.random() < 0.4) lanzarFuego();
+      proximoFuego = ts + 900 + Math.random() * 900;
+    }
+    fx.globalCompositeOperation = 'lighter';
+    particulas = particulas.filter(p => p.vida > 0);
+    particulas.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.025;
+      p.vida -= p.decay;
+      fx.globalAlpha = Math.max(p.vida, 0);
+      fx.fillStyle = p.color;
+      fx.shadowBlur = 10; fx.shadowColor = p.color;
+      fx.beginPath(); fx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fx.fill();
+    });
+    fx.globalAlpha = 1; fx.shadowBlur = 0;
+    fx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(bucle);
+  }
+  requestAnimationFrame(bucle);
+
+  /* ---------- Control de la animación ---------- */
+  let timers = [];
+  function limpiarTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  const contGatos = document.getElementById('gatos');
+  const tiposGato = ['🐈', '🐈', '🐈', '🐈‍⬛'];
+  function crearGatos() {
+    contGatos.innerHTML = '';
+    const cantidad = 16;
+    for (let i = 0; i < cantidad; i++) {
+      const g = document.createElement('div');
+      g.className = 'gato';
+      const tam = 2.2 + Math.random() * 3; // rem
+      g.style.fontSize = tam + 'rem';
+      g.style.top = (22 + Math.random() * 66) + '%';
+      g.style.setProperty('--dur', (4.5 + Math.random() * 4.5).toFixed(2) + 's');
+      g.style.setProperty('--del', (1.6 + Math.random() * 7).toFixed(2) + 's');
+      g.style.opacity = (0.75 + Math.random() * 0.25).toFixed(2);
+      const s = document.createElement('span');
+      s.textContent = tiposGato[Math.floor(Math.random() * tiposGato.length)];
+      g.appendChild(s);
+      contGatos.appendChild(g);
+    }
+  }
+
+  function iniciar() {
+    limpiarTimers();
+    crearGatos();
+    particulas = [];
+    fuegosActivos = false;
+    repetir.classList.remove('visible');
+    escena.classList.remove('activa');
+    void escena.offsetWidth; // reinicia animaciones CSS
+    escena.classList.add('activa');
+
+    // Los fuegos artificiales empiezan cuando ya salió el mensaje
+    timers.push(setTimeout(() => {
+      fuegosActivos = true;
+      proximoFuego = 0;
+    }, 5200));
+    timers.push(setTimeout(() => repetir.classList.add('visible'), 9000));
+  }
+
+  btn.addEventListener('click', () => {
+    inicio.classList.add('oculto');
+    setTimeout(iniciar, 500);
+  });
+  repetir.addEventListener('click', iniciar);
+})();
+</script>
+</body>
+</html>
